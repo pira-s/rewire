@@ -27,6 +27,7 @@ export function VideoFeed({
   const [progress, setProgress] = useState(0);
   const [highlightedWords, setHighlightedWords] = useState<number>(0);
   const touchStartY = useRef<number>(0);
+  const lastWheelTime = useRef<number>(0);
   const currentVideo = videos[currentVideoIndex];
   const words = currentVideo?.caption?.split(" ") || [];
 
@@ -81,6 +82,21 @@ export function VideoFeed({
     }
   };
 
+  const handleWheel = (e: React.WheelEvent) => {
+    const now = Date.now();
+    if (now - lastWheelTime.current < 800) return;
+    if (e.deltaY > 30) {
+      lastWheelTime.current = now;
+      if (currentVideoIndex < videos.length - 1) {
+        onNextVideo();
+      } else {
+        const totalTime = videos.reduce((sum, v) => sum + v.duration, 0);
+        const longestVideo = Math.max(...videos.map((v) => v.duration));
+        onComplete({ totalTime, longestVideo });
+      }
+    }
+  };
+
   const getBackgroundStyle = () => {
     if (!currentVideo) return "bg-black";
     if (currentVideo.chaosLevel === 1) {
@@ -121,6 +137,7 @@ export function VideoFeed({
       className={`h-full w-full relative ${getBackgroundStyle()} transition-all duration-1000`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onWheel={handleWheel}
     >
       {/* Top UI */}
       <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start z-10">
