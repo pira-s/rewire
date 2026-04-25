@@ -14,7 +14,7 @@ export function Loading({ onComplete }: LoadingProps) {
   }, [onComplete]);
 
   return (
-    <div className="h-full w-full bg-[#0A0A0F] flex items-center justify-center">
+    <div className="h-full w-full bg-[#225482] flex items-center justify-center">
       <div className="text-center animate-fade-in">
         {/* Logo */}
         <h1 className="text-7xl tracking-tighter text-white">
