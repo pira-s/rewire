@@ -37,33 +37,20 @@ export function Onboarding({ onStart }: OnboardingProps) {
     <div className="h-full w-full flex items-center justify-center relative overflow-hidden px-6 bg-[#225482]">
       {/* Falling school supplies */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {/* Pencils */}
         <div className="falling-item" style={{ left: '10%', animationDelay: '0s', animationDuration: '8s' }}>✏️</div>
         <div className="falling-item" style={{ left: '25%', animationDelay: '2s', animationDuration: '10s' }}>✏️</div>
         <div className="falling-item" style={{ left: '70%', animationDelay: '4s', animationDuration: '9s' }}>✏️</div>
-
-        {/* Books */}
         <div className="falling-item" style={{ left: '20%', animationDelay: '1s', animationDuration: '11s' }}>📚</div>
         <div className="falling-item" style={{ left: '80%', animationDelay: '3s', animationDuration: '10s' }}>📚</div>
         <div className="falling-item" style={{ left: '50%', animationDelay: '5s', animationDuration: '12s' }}>📚</div>
-
-        {/* Rulers */}
         <div className="falling-item" style={{ left: '15%', animationDelay: '1.5s', animationDuration: '9s' }}>📏</div>
         <div className="falling-item" style={{ left: '60%', animationDelay: '3.5s', animationDuration: '11s' }}>📏</div>
-
-        {/* Backpacks */}
         <div className="falling-item" style={{ left: '35%', animationDelay: '2.5s', animationDuration: '10s' }}>🎒</div>
         <div className="falling-item" style={{ left: '75%', animationDelay: '4.5s', animationDuration: '12s' }}>🎒</div>
-
-        {/* Lightbulbs */}
         <div className="falling-item" style={{ left: '45%', animationDelay: '1s', animationDuration: '10s' }}>💡</div>
         <div className="falling-item" style={{ left: '85%', animationDelay: '3s', animationDuration: '11s' }}>💡</div>
-
-        {/* Calculators */}
         <div className="falling-item" style={{ left: '30%', animationDelay: '0.5s', animationDuration: '9s' }}>🧮</div>
         <div className="falling-item" style={{ left: '65%', animationDelay: '2.5s', animationDuration: '10s' }}>🧮</div>
-
-        {/* Scissors */}
         <div className="falling-item" style={{ left: '40%', animationDelay: '1.5s', animationDuration: '11s' }}>✂️</div>
         <div className="falling-item" style={{ left: '90%', animationDelay: '4s', animationDuration: '9s' }}>✂️</div>
       </div>
@@ -123,12 +110,11 @@ export function Onboarding({ onStart }: OnboardingProps) {
             </button>
           </div>
 
-          {/* Input options */}
           <div className="flex gap-3 mt-4 justify-center">
             <button
               type="button"
               className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/15 border border-white/20 rounded-full text-white/70 text-sm transition-all"
-              onClick={() => {/* File upload handler */}}
+              onClick={() => {}}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
@@ -140,7 +126,7 @@ export function Onboarding({ onStart }: OnboardingProps) {
             <button
               type="button"
               className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/15 border border-white/20 rounded-full text-white/70 text-sm transition-all"
-              onClick={() => {/* Photo upload handler */}}
+              onClick={() => {}}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
@@ -153,7 +139,7 @@ export function Onboarding({ onStart }: OnboardingProps) {
             <button
               type="button"
               className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/15 border border-white/20 rounded-full text-white/70 text-sm transition-all"
-              onClick={() => {/* Voice input handler */}}
+              onClick={() => {}}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
@@ -166,7 +152,6 @@ export function Onboarding({ onStart }: OnboardingProps) {
           </div>
         </div>
       </form>
-
     </div>
   );
 }
