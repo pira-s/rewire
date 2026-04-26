@@ -7,11 +7,11 @@ import type { GenerateVideoRequest, GenerateVideoResponse } from "@/app/api/type
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as GenerateVideoRequest;
-    const { topic, chaosLevel, previousScripts = [], attemptNumber = 0, previousBackgroundUrl } = body;
+    const { topic, chaosLevel, previousScripts = [], attemptNumber = 0, previousBackgroundUrl, documentContext } = body;
 
     console.log(`[generate-video] topic="${topic}" chaosLevel=${chaosLevel} attempt=${attemptNumber}`);
 
-    const { script, estimatedDuration } = await generateScript(topic, chaosLevel, previousScripts, attemptNumber);
+    const { script, estimatedDuration } = await generateScript(topic, chaosLevel, previousScripts, attemptNumber, documentContext);
 
     const [audioResult, bgResult] = await Promise.allSettled([
       generateAudio(script, chaosLevel),

@@ -31,21 +31,12 @@ interface SessionStats {
 const SUBWAY_SURFERS_URL =
   "https://res.cloudinary.com/dlmco5k4w/video/upload/q_auto/1_Minute_Subway_Surfer_Gameplay_-_TheWordler_886p_rjcsso";
 
-// Per-level mock background URLs — high energy → calm, matching the real tier system
-const MOCK_BG_URLS: Record<number, string> = {
-  1: "https://res.cloudinary.com/dlmco5k4w/video/upload/q_auto/rewire/backgrounds/high/subway_surfers",
-  2: "https://res.cloudinary.com/dlmco5k4w/video/upload/q_auto/rewire/backgrounds/high/minecraft_parkour",
-  3: "https://res.cloudinary.com/dlmco5k4w/video/upload/q_auto/rewire/backgrounds/medium/lofi_city",
-  4: "https://res.cloudinary.com/dlmco5k4w/video/upload/q_auto/rewire/backgrounds/low/nature_walk",
-  5: "https://res.cloudinary.com/dlmco5k4w/video/upload/q_auto/rewire/backgrounds/low/rain_window",
-};
-
 const mockVideos = (topic: string): VideoData[] => [
-  { id: 1, chaosLevel: 1, duration: 30,  caption: `Nobody talks about this, but ${topic} is genuinely wild. The stuff you were never taught is everywhere once you know where to look. Buckle up because this is about to completely change how you see ${topic}.`, background: "subway-surfers",   backgroundVideoUrl: MOCK_BG_URLS[1] ?? SUBWAY_SURFERS_URL },
-  { id: 2, chaosLevel: 2, duration: 50,  caption: `Here's the thing about ${topic} that most people completely miss. There's a whole layer beneath what you usually hear, and once you see it you can't unsee it. Let's get into the part that actually matters.`, background: "gameplay-medium",  backgroundVideoUrl: MOCK_BG_URLS[2] ?? SUBWAY_SURFERS_URL },
-  { id: 3, chaosLevel: 3, duration: 75,  caption: `${topic} is one of those things where the more you learn, the more interesting it gets. At its core it's about patterns and connections that shape a lot of what we experience.`, background: "minecraft-calm",  backgroundVideoUrl: MOCK_BG_URLS[3] ?? SUBWAY_SURFERS_URL },
-  { id: 4, chaosLevel: 4, duration: 100, caption: `${topic} has a depth to it that rewards careful attention. When you take the time to really understand it, you start to see how it connects to bigger ideas and real patterns in the world.`, background: "minimal-motion",  backgroundVideoUrl: MOCK_BG_URLS[4] ?? SUBWAY_SURFERS_URL },
-  { id: 5, chaosLevel: 5, duration: 120, caption: `By now you have a solid foundation in ${topic}. What started as an introduction has grown into something much richer — a real understanding of the principles and patterns that make ${topic} meaningful.`, background: "gradient-still",  backgroundVideoUrl: MOCK_BG_URLS[5] ?? SUBWAY_SURFERS_URL },
+  { id: 1, chaosLevel: 1, duration: 30,  caption: `Nobody talks about this, but ${topic} is genuinely wild. The stuff you were never taught is everywhere once you know where to look. Buckle up because this is about to completely change how you see ${topic}.`, background: "subway-surfers",  backgroundVideoUrl: SUBWAY_SURFERS_URL },
+  { id: 2, chaosLevel: 2, duration: 50,  caption: `Here's the thing about ${topic} that most people completely miss. There's a whole layer beneath what you usually hear, and once you see it you can't unsee it. Let's get into the part that actually matters.`, background: "subway-surfers",  backgroundVideoUrl: SUBWAY_SURFERS_URL },
+  { id: 3, chaosLevel: 3, duration: 75,  caption: `${topic} is one of those things where the more you learn, the more interesting it gets. At its core it's about patterns and connections that shape a lot of what we experience.`, background: "subway-surfers",  backgroundVideoUrl: SUBWAY_SURFERS_URL },
+  { id: 4, chaosLevel: 4, duration: 100, caption: `${topic} has a depth to it that rewards careful attention. When you take the time to really understand it, you start to see how it connects to bigger ideas and real patterns in the world.`, background: "subway-surfers",  backgroundVideoUrl: SUBWAY_SURFERS_URL },
+  { id: 5, chaosLevel: 5, duration: 120, caption: `By now you have a solid foundation in ${topic}. What started as an introduction has grown into something much richer — a real understanding of the principles and patterns that make ${topic} meaningful.`, background: "subway-surfers",  backgroundVideoUrl: SUBWAY_SURFERS_URL },
 ];
 
 function entryToVideoData(entry: VideoEntry, id: number): VideoData {
@@ -80,12 +71,14 @@ export default function Home() {
   const [completedScripts, setCompletedScripts] = useState<string[]>([]);
   const [firstTryCompletions, setFirstTryCompletions] = useState(0);
   const [isGeneratingNext, setIsGeneratingNext] = useState(false);
+  const [documentContext, setDocumentContext] = useState("");
 
   // ── onboarding → session start ────────────────────────────────────────────
   const handleLoadingComplete = () => setScreen("onboarding");
 
-  const handleStart = async (topic: string) => {
+  const handleStart = async (topic: string, docContext?: string) => {
     setCurrentTopic(topic);
+    setDocumentContext(docContext ?? "");
     setIsSessionReady(false);
     setFirstVideo(null);
     setPrefetchQueue({});
@@ -102,7 +95,7 @@ export default function Home() {
       const res = await fetch("/api/generate-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, chaosLevel: 1 as ChaosLevel, previousScripts: [], attemptNumber: 0 }),
+        body: JSON.stringify({ topic, chaosLevel: 1 as ChaosLevel, previousScripts: [], attemptNumber: 0, documentContext: docContext }),
       });
       if (!res.ok) throw new Error(await res.text());
       setFirstVideo(await res.json());
@@ -120,7 +113,7 @@ export default function Home() {
         const res = await fetch("/api/generate-video", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic, chaosLevel: level, previousScripts: scripts, attemptNumber, previousBackgroundUrl }),
+          body: JSON.stringify({ topic, chaosLevel: level, previousScripts: scripts, attemptNumber, previousBackgroundUrl, documentContext }),
         });
         if (!res.ok) return;
         const entry: VideoEntry = await res.json();
@@ -139,7 +132,7 @@ export default function Home() {
         const res = await fetch("/api/generate-video", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic, chaosLevel: level, previousScripts: [level1Script], attemptNumber: 0 }),
+          body: JSON.stringify({ topic, chaosLevel: level, previousScripts: [level1Script], attemptNumber: 0, documentContext }),
         });
         if (!res.ok) return;
         const entry: VideoEntry = await res.json();
@@ -181,7 +174,7 @@ export default function Home() {
       const res = await fetch("/api/generate-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, chaosLevel, previousScripts, attemptNumber, previousBackgroundUrl }),
+        body: JSON.stringify({ topic, chaosLevel, previousScripts, attemptNumber, previousBackgroundUrl, documentContext }),
       });
       if (!res.ok) throw new Error(await res.text());
       const entry: VideoEntry = await res.json();
@@ -294,6 +287,7 @@ export default function Home() {
   // ── learn more / restart ─────────────────────────────────────────────────
   const handleLearnMore = () => {
     setCurrentTopic("");
+    setDocumentContext("");
     setVideos([]);
     setCurrentVideoIndex(0);
     setCurrentChaosLevel(1);
@@ -421,6 +415,9 @@ export default function Home() {
           <div className="w-32 h-1 bg-white/40 rounded-full" />
         </div>
       </div>
+
+        {/* Right spacer — mirrors the LevelIndicator width so the phone stays centred on all screens */}
+        <div style={{ width: 148, flexShrink: 0 }} />
       </div>
     </div>
   );

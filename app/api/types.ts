@@ -6,6 +6,7 @@ export interface GenerateScriptRequest {
   chaosLevel: ChaosLevel;
   previousScripts?: string[];  // scripts from earlier levels (for content coherence)
   attemptNumber?: number;      // 0 = first try, 1+ = retry at same level
+  documentContext?: string;    // extracted summary from user-uploaded file
 }
 export interface GenerateScriptResponse {
   script: string;
@@ -39,6 +40,7 @@ export interface GenerateVideoRequest {
   previousScripts?: string[];
   attemptNumber?: number;
   previousBackgroundUrl?: string; // excluded from random pick to avoid back-to-back repeats
+  documentContext?: string;       // extracted summary from user-uploaded file
 }
 export interface GenerateVideoResponse {
   script: string;

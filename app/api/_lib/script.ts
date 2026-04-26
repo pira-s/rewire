@@ -31,7 +31,8 @@ export async function generateScript(
   topic: string,
   chaosLevel: ChaosLevel,
   previousScripts: string[] = [],
-  attemptNumber = 0
+  attemptNumber = 0,
+  documentContext?: string
 ): Promise<{ script: string; estimatedDuration: number }> {
   const spec = CHAOS_SPECS[chaosLevel];
 
@@ -48,13 +49,17 @@ export async function generateScript(
       ? "This is the first video — introduce the topic compellingly."
       : `This is level ${previousScripts.length + 1} of 5. Continue naturally from what was covered, going deeper.`;
 
+    const docNote = documentContext
+      ? `\n\nThe learner uploaded their own document. Ground your script in this source material — use the specific concepts, facts, and ideas it contains rather than generic information:\n${documentContext}`
+      : "";
+
     const message = await client.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 600,
       system: "You write voiceover scripts for short educational videos. Output ONLY the spoken script — no stage directions, no headers, no markdown, no quotes. Pure voiceover text only.",
       messages: [{
         role: "user",
-        content: `Write a ${spec.wordRange} educational voiceover script about: "${topic}"\n\nTone: ${spec.tone}\n\n${positionNote}${previousContext}${attemptNote}\n\nWrite for the ear — natural rhythm, no bullet points.`,
+        content: `Write a ${spec.wordRange} educational voiceover script about: "${topic}"\n\nTone: ${spec.tone}\n\n${positionNote}${docNote}${previousContext}${attemptNote}\n\nWrite for the ear — natural rhythm, no bullet points.`,
       }],
     });
 
