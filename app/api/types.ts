@@ -1,11 +1,11 @@
 export type ChaosLevel = 1 | 2 | 3 | 4 | 5;
-export type VideoIndex = 0 | 1 | 2 | 3 | 4;
 
 // /api/generate-script
 export interface GenerateScriptRequest {
   topic: string;
   chaosLevel: ChaosLevel;
-  videoIndex: VideoIndex;
+  previousScripts?: string[];  // scripts from earlier levels (for content coherence)
+  attemptNumber?: number;      // 0 = first try, 1+ = retry at same level
 }
 export interface GenerateScriptResponse {
   script: string;
@@ -32,12 +32,27 @@ export interface GetBackgroundVideoResponse {
   chaosLevel: ChaosLevel;
 }
 
+// /api/generate-video  (on-demand single video)
+export interface GenerateVideoRequest {
+  topic: string;
+  chaosLevel: ChaosLevel;
+  previousScripts?: string[];
+  attemptNumber?: number;
+  previousBackgroundUrl?: string; // excluded from random pick to avoid back-to-back repeats
+}
+export interface GenerateVideoResponse {
+  script: string;
+  audioUrl: string;
+  backgroundVideoUrl: string;
+  estimatedDuration: number;
+  chaosLevel: ChaosLevel;
+}
+
 // /api/generate-session
 export interface GenerateSessionRequest {
   topic: string;
 }
 export interface VideoEntry {
-  videoIndex: VideoIndex;
   chaosLevel: ChaosLevel;
   script: string;
   audioUrl: string;
