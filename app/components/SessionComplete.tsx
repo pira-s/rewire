@@ -3,6 +3,7 @@ interface SessionCompleteProps {
   longestVideo: number; // in seconds
   topic: string;
   videosCompleted: number;
+  attentionScore: number; // 0–100
 }
 
 export function SessionComplete({
@@ -10,6 +11,7 @@ export function SessionComplete({
   longestVideo,
   topic,
   videosCompleted,
+  attentionScore,
 }: SessionCompleteProps) {
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -60,27 +62,40 @@ export function SessionComplete({
           </div>
         </div>
 
+        {/* Attention score — hero stat */}
+        <div className="w-full bg-white/10 rounded-2xl p-5 text-center">
+          <p className="text-white/60 text-sm mb-2 tracking-wide">attention score</p>
+          <p className={`text-6xl tracking-tight font-semibold ${attentionScore >= 80 ? "text-green-400" : attentionScore >= 50 ? "text-amber-400" : "text-red-400"}`}>
+            {attentionScore}%
+          </p>
+          <p className="text-white/40 text-xs mt-2">
+            {attentionScore === 100
+              ? "flawless — every level on the first try"
+              : attentionScore >= 80
+              ? "great focus — almost no replays needed"
+              : attentionScore >= 50
+              ? "good effort — a few levels needed extra time"
+              : "keep practicing — rewiring takes time"}
+          </p>
+        </div>
+
         {/* Stats grid */}
         <div className="w-full grid grid-cols-2 gap-4">
-          {/* Videos completed */}
           <div className="bg-white/5 rounded-xl p-4 text-center">
             <p className="text-white/60 text-sm mb-1 tracking-wide">videos watched</p>
             <p className="text-white text-3xl tracking-tight">{videosCompleted}</p>
           </div>
 
-          {/* Average time per video */}
           <div className="bg-white/5 rounded-xl p-4 text-center">
             <p className="text-white/60 text-sm mb-1 tracking-wide">avg per video</p>
             <p className="text-white text-3xl tracking-tight">{Math.round(averageTimePerVideo)}s</p>
           </div>
 
-          {/* Longest focus block */}
           <div className="bg-white/5 rounded-xl p-4 text-center">
             <p className="text-white/60 text-sm mb-1 tracking-wide">longest video</p>
             <p className="text-white text-3xl tracking-tight">{formatTime(longestVideo)}</p>
           </div>
 
-          {/* Average swipe time */}
           <div className="bg-white/5 rounded-xl p-4 text-center">
             <p className="text-white/60 text-sm mb-1 tracking-wide">avg swipe time</p>
             <p className="text-white text-3xl tracking-tight">{averageSwipeTime}s</p>

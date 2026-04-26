@@ -1,41 +1,83 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Cloudinary } from "@cloudinary/url-gen";
-import { accelerate } from "@cloudinary/url-gen/actions/effect";
+import { v2 as cloudinary } from "cloudinary";
 import type {
   GetBackgroundVideoRequest,
   GetBackgroundVideoResponse,
   ChaosLevel,
 } from "@/app/api/types";
 
-const cld = new Cloudinary({
-  cloud: { cloudName: process.env.CLOUDINARY_CLOUD_NAME },
-  url: { secure: true },
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const VIDEO_CONFIG: Record<ChaosLevel, { publicId: string; acceleratePct: number }> = {
-  1: { publicId: "rewire/subway-surfers", acceleratePct: 30 },  // 1.3x
-  2: { publicId: "rewire/minecraft-parkour", acceleratePct: 10 }, // 1.1x
-  3: { publicId: "rewire/minecraft-build", acceleratePct: 0 },   // 1.0x
-  4: { publicId: "rewire/nature", acceleratePct: -10 },           // 0.9x
-  5: { publicId: "rewire/plain-bg", acceleratePct: -15 },         // 0.85x
+const TIER_FOLDERS: Record<"high" | "mid" | "low", string> = {
+  high: "rewire/backgrounds/high",
+  mid:  "rewire/backgrounds/mid",
+  low:  "rewire/backgrounds/low",
 };
+
+const CHAOS_CONFIG: Record<ChaosLevel, { tier: "high" | "mid" | "low" }> = {
+  1: { tier: "high" },
+  2: { tier: "high" },
+  3: { tier: "mid"  },
+  4: { tier: "low"  },
+  5: { tier: "low"  },
+};
+
+// If a folder is empty, fall through to the next tier
+const TIER_FALLBACK: Record<"high" | "mid" | "low", ("high" | "mid" | "low")[]> = {
+  high: ["high", "mid", "low"],
+  mid:  ["mid",  "high", "low"],
+  low:  ["low",  "mid",  "high"],
+};
+
+async function listVideos(tier: "high" | "mid" | "low"): Promise<{ public_id: string }[]> {
+  const folder = TIER_FOLDERS[tier];
+  const result = await cloudinary.search
+    .expression(`folder:${folder} AND resource_type:video`)
+    .max_results(50)
+    .execute();
+  console.log(`[get-background-video] folder=${folder} found=${result.total_count}`);
+  return result.resources ?? [];
+}
+
+function buildVideoUrl(publicId: string): string {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  return `https://res.cloudinary.com/${cloudName}/video/upload/q_auto/${publicId}`;
+}
 
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as GetBackgroundVideoRequest;
     const { chaosLevel } = body;
 
-    const config = VIDEO_CONFIG[chaosLevel];
-    const video = cld.video(config.publicId).quality("auto");
+    const { tier } = CHAOS_CONFIG[chaosLevel];
 
-    if (config.acceleratePct !== 0) {
-      video.effect(accelerate(config.acceleratePct));
+    // Walk fallback tiers until we find at least one video
+    let resources: { public_id: string }[] = [];
+    for (const t of TIER_FALLBACK[tier]) {
+      resources = await listVideos(t);
+      if (resources.length > 0) break;
     }
 
-    const videoUrl = video.toURL();
+    // Final fallback: use any video in the account (catches root-level uploads)
+    if (resources.length === 0) {
+      console.log("[get-background-video] no folder videos found, falling back to all videos");
+      const all = await cloudinary.api.resources({ type: "upload", resource_type: "video", max_results: 50 });
+      resources = (all.resources ?? []).filter((v: { public_id: string }) => !v.public_id.startsWith("samples/"));
+    }
+
+    if (resources.length === 0) {
+      throw new Error("No videos found in Cloudinary. Upload at least one video.");
+    }
+
+    const picked = resources[Math.floor(Math.random() * resources.length)];
+    const videoUrl = buildVideoUrl(picked.public_id);
 
     console.log(
-      `[get-background-video] chaosLevel=${chaosLevel} publicId=${config.publicId} accelerate=${config.acceleratePct}% url=${videoUrl}`
+      `[get-background-video] chaosLevel=${chaosLevel} tier=${tier} picked=${picked.public_id}`
     );
 
     const response: GetBackgroundVideoResponse = { videoUrl, chaosLevel };
